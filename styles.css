@@ -1,0 +1,144 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  color: #222;
+  background: #fff;
+  font: 16px/1.4 system-ui, sans-serif;
+  width: 100%;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100vw;
+}
+
+main > ul {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 0;
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+main > ul.todo, main > ul.done {
+  flex-grow: 1;
+}
+
+main > ul.todo {
+  background-image: linear-gradient(grey, transparent);
+  justify-content: end;
+}
+
+main > ul.done {
+  background-image: linear-gradient(transparent, grey);
+  justify-items: start;
+}
+
+main > ul > li {
+  flex: 0 0 auto;
+  padding: 1ex 1em;
+}
+
+main > ul > li.drag {
+  position: relative;
+}
+
+main > ul > li + li {
+  border-top: 1px solid lightgrey;
+}
+
+main > ul + ul {
+  border-top: 2px solid black;
+}
+
+.app {
+  width: min(100%, 520px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 8px 12px;
+}
+
+.task-group + .task-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #999;
+}
+
+h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.task-list {
+  min-height: 28px;
+}
+
+.task-row {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.drag-handle {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #666;
+  font-size: 20px;
+  touch-action: none;
+}
+
+.task-text {
+  overflow-wrap: anywhere;
+}
+
+.is-dragging {
+  opacity: .35;
+}
+
+.add-zone {
+  display: block;
+  width: 100%;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: manipulation;
+}
+
+.add-zone:focus-visible,
+.add-zone.is-active {
+  outline: 1px solid #999;
+}
+
+.add-zone.is-active {
+  background: #eee;
+}
+
+.task-list[data-group="done"].is-active {
+  background: #eee;
+}
+
+form {
+  min-height: 40px;
+  padding: 4px 0;
+}
+
+input {
+  width: 100%;
+  min-height: 32px;
+  font: inherit;
+}
