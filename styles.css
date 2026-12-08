@@ -9,7 +9,7 @@ body {
   padding: 0;
   color: #222;
   background: #fff;
-  font: 16px/1.4 system-ui, sans-serif;
+  font: 0.5cm/1.4 system-ui, sans-serif;
   width: 100%;
 }
 
@@ -34,22 +34,46 @@ main > ul.todo, main > ul.done {
 }
 
 main > ul.todo {
-  background-image: linear-gradient(grey, transparent);
+  background-image: linear-gradient(darkgrey, transparent);
   justify-content: end;
 }
 
 main > ul.done {
-  background-image: linear-gradient(transparent, grey);
+  background-image: linear-gradient(transparent, darkgrey);
   justify-items: start;
 }
 
 main > ul > li {
   flex: 0 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+main > ul > li.adding {
+  background-color: lightgray;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+main > ul > li.adding > div {
+  background-color: white;
+}
+
+main > ul > li.sliding {
+  position: relative;
+  transition: left 0.2s ease-out;
+}
+
+main > ul > li > div {
   padding: 1ex 1em;
 }
 
-main > ul > li.drag {
+main > ul > li.moving {
+  background-color: white;
+  border: 1px solid lightgrey;
+  cursor: ns-resize;
   position: relative;
+  touch-action: none;
 }
 
 main > ul > li + li {
@@ -67,78 +91,6 @@ main > ul + ul {
   padding: 8px 12px;
 }
 
-.task-group + .task-group {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #999;
-}
-
-h2 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.task-list {
-  min-height: 28px;
-}
-
-.task-row {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-}
-
-.drag-handle {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #666;
-  font-size: 20px;
-  touch-action: none;
-}
-
-.task-text {
-  overflow-wrap: anywhere;
-}
-
-.is-dragging {
-  opacity: .35;
-}
-
-.add-zone {
-  display: block;
-  width: 100%;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  touch-action: manipulation;
-}
-
-.add-zone:focus-visible,
-.add-zone.is-active {
-  outline: 1px solid #999;
-}
-
-.add-zone.is-active {
-  background: #eee;
-}
-
-.task-list[data-group="done"].is-active {
-  background: #eee;
-}
-
-form {
-  min-height: 40px;
-  padding: 4px 0;
-}
-
-input {
-  width: 100%;
-  min-height: 32px;
-  font: inherit;
+ul#done > li {
+  text-decoration: line-through;
 }
