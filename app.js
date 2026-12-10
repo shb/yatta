@@ -1,5 +1,7 @@
 addEventListener('DOMContentLoaded', () => {/*})*/
 
+loadAll()
+
 const main = document.querySelector('main')
 main.addEventListener('pointerdown', startDrag)
 main.addEventListener('pointermove', drag)
@@ -30,6 +32,8 @@ function startDrag(event)
 {
     const item = event.target.closest('li');
     if (!item || !item.closest('main')?.isSameNode(main)) return;
+
+    if (item.classList.contains('empty')) return;
 
     gestureStart = Date.now();
     gestureCoords = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
@@ -69,10 +73,11 @@ function drag(event)
         gestureDirection = null;
     }
 
-    sourceItem.classList.remove('moving')
-    sourceItem.classList.remove('adding')
-    sourceItem.classList.remove('removing')
+    sourceItem.classList.remove('moving', 'adding', 'removing')
     if (gesture) sourceItem.classList.add(gesture)
+
+    sourceItem.classList.remove('up', 'right', 'down', 'left')
+    if (gestureDirection) sourceItem.classList.add(gestureDirection)
 
     sourceItem.style.marginBottom = null
     sourceItem.style.paddingBottom = null
@@ -98,8 +103,16 @@ function drag(event)
         case 'moving':
             sourceItem.style.paddingBottom = null
             sourceItem.style.paddingTop = null
-            sourceItem.style.top = dY + 'px'
-            sourceItem.style.marginBottom = '-'+sourceItem.clientHeight+'px'
+            switch (gestureDirection) {
+                case 'up':
+                    sourceItem.style.top = dY + 'px'
+                    sourceItem.style.marginTop = '-'+sourceItem.clientHeight+'px'
+                    break
+                case 'down':
+                    sourceItem.style.top = dY + 'px'
+                    sourceItem.style.marginBottom = '-'+sourceItem.clientHeight+'px'
+                    break
+            }
             let currentTarget = document.elementFromPoint(event.clientX, event.clientY)
             if (currentTarget.tagName != 'LI') currentTarget = currentTarget.closest('li')
             if (currentTarget !== targetItem) {
@@ -110,15 +123,23 @@ function drag(event)
             }
             if (currentTarget) {
                 targetItem = currentTarget
-                bbox = targetItem.getBoundingClientRect()
-                const hY = bbox.top + bbox.height/2
-                if (event.clientY > hY) {
-                    targetItem.style.paddingBottom = sourceItem.clientHeight+'px'
-                    targetItem.style.paddingTop = null
-                } else {
+                /*if (targetItem.classList.contains('empty'))
+                {
                     targetItem.style.paddingBottom = null
-                    targetItem.style.paddingTop = sourceItem.clientHeight+'px'
+                    targetItem.style.paddingTop = null
                 }
+                else
+                {*/
+                    bbox = targetItem.getBoundingClientRect()
+                    const hY = bbox.top + bbox.height/2
+                    if (event.clientY > hY) {
+                        targetItem.style.paddingBottom = sourceItem.clientHeight+'px'
+                        targetItem.style.paddingTop = null
+                    } else {
+                        targetItem.style.paddingBottom = null
+                        targetItem.style.paddingTop = sourceItem.clientHeight+'px'
+                    }
+                /*}*/
             }
             break
 
@@ -135,44 +156,32 @@ function finishDrag(event)
     switch (gesture)
     {
         case 'adding':
-            const list = sourceItem.closest('ul').id
-            const text = getPlaceholderFor(list)
-            const newItem = document.createElement('li')
-            newItem.style.left = '-100vw'
-            newItem.classList.add('sliding')
-            newItem.innerHTML = '<div contenteditable="true">'+text+'</div>'
-
-            switch (gestureDirection) {
-                case 'up':
-                    sourceItem.insertAdjacentElement('afterend', newItem)
-                    break
-                case 'down':
-                    sourceItem.insertAdjacentElement('beforebegin', newItem)
-                    break
-            }
-
-            setTimeout(() => {
-                newItem.style.left = 0
-                setTimeout(() => {
-                    newItem.classList.remove('sliding')
-                    newItem.style.left = null
-                }, 300)
-            }, 5)
-
-            saveAll()
+            addItem(sourceItem, gestureDirection)
             break
 
         case 'moving':
-            targetItem?.insertAdjacentElement('afterend', sourceItem)
-            saveAll()
+            if (targetItem)
+            {
+                bbox = targetItem.getBoundingClientRect()
+                const hY = bbox.top + bbox.height / 2
+                if (event.clientY > hY) {
+                    targetItem.insertAdjacentElement('afterend', sourceItem)
+                } else {
+                    targetItem.insertAdjacentElement('beforebegin', sourceItem)
+                }
+                if (targetItem.classList.contains('empty'))
+                    targetItem.remove()
+
+                saveAll()
+            }
             break
 
         case 'removing':
             const speed = gestureLength / (Date.now() - gestureStart)
             if (speed < 1) break
 
-            sourceItem.classList.add('sliding')
-            sourceItem.style.left = '100vw'
+            sourceItem.classList.add('sliding', 'out')
+            sourceItem.style.left = Math.ceil(100*speed)+'vw'
 
             setTimeout(() => {
                 sourceItem.remove()
@@ -191,6 +200,7 @@ function finishDrag(event)
     sourceItem.style.left = null
     sourceItem.style.top = null
     sourceItem.style.marginBottom = null
+    sourceItem.style.marginTop = null
     sourceItem.style.paddingBottom = null
     sourceItem.style.paddingTop = null
     sourceItem.classList.remove('adding')
@@ -202,25 +212,98 @@ function finishDrag(event)
     gesture = null
 };
 
+function addItem (sibling, direction)
+{
+    const list = sibling.closest('ul').id
+    text = getPlaceholderFor(list)
+    
+    newItem = createItem(sibling, direction, text)
+    newItem.style.left = '-100vw'
+    newItem.classList.add('sliding', 'in')
+
+    setTimeout(() => {
+        newItem.style.left = 0
+        setTimeout(() => {
+            newItem.classList.remove('sliding')
+            newItem.style.left = null
+        }, 300)
+    }, 5)
+
+    saveAll()
+
+    return newItem
+}
+
+function createItem (sibling, direction, text)
+{
+    const newItem = document.createElement('li')
+    newItem.innerHTML = '<div>'+text+'</div>'
+
+    switch (direction) {
+        case 'up':
+            sibling.insertAdjacentElement('afterend', newItem)
+            break
+        case 'down':
+            sibling.insertAdjacentElement('beforebegin', newItem)
+            break
+    }
+
+    if (sibling.classList.contains('empty'))
+        sibling.remove()
+
+    return newItem
+}
+
+function setEmptyState (group)
+{
+    for (let child of window[group].children) {
+        child.remove()
+    }
+
+    const emptyState = document.createElement('li')
+    emptyState.classList.add('empty')
+    emptyState.innerHTML = '<div>'+group+'</div>'
+    window[group].appendChild(emptyState)
+
+    emptyState.addEventListener('click', () => {
+        addItem(emptyState, 'down')
+    })
+
+    return emptyState
+}
+
 function loadAll ()
 {
+    for (let group of ['todo', 'doing', 'done'])
+    {
+        let list = []
+        try {
+            list = JSON.parse(localStorage.getItem(group))
+        } catch {
+            list = []
+        }
 
+        let prev = setEmptyState(group)
+        for (let item of list) {
+console.log(item)
+            prev = createItem(prev, 'up', item)
+        }
+    }
 }
 
 function saveAll ()
 {
-    const list = {
-        todo: [],
-        doing: [],
-        done: []
-    }
-
     for (let group of ['todo', 'doing', 'done'])
     {
+        const list = []
         for (let child of window[group].children)
-            list[group].push(child.innerText)
+            list.push(child.innerText)
 
-        localStorage.setItem(group, list[group])
+        if (list.length > 0) {
+            localStorage.setItem(group, JSON.stringify(list))
+        } else {
+            setEmptyState(group)
+        }
     }
 }
 

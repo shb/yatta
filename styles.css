@@ -48,6 +48,7 @@ main > ul.done {
 main > ul > li {
   flex: 0 0 auto;
   touch-action: none;
+  /*transition: padding-bottom 0.1s linear, padding-top 0.1s linear;*/
   user-select: none;
   -webkit-user-select: none;
 }
@@ -63,6 +64,16 @@ main > ul > li.adding > div {
 
 main > ul > li > div {
   padding: 1ex 1em;
+}
+
+main > ul > li.empty > div {
+  border: 2px dashed lightgrey;
+  color: darkgrey;
+  cursor: pointer;
+  margin: 1ex 1em;
+  padding: 0;
+  text-align: center;
+  text-decoration: none !important;
 }
 
 main > ul > li.moving {
@@ -81,7 +92,14 @@ main > ul > li.removing {
 
 main > ul > li.sliding {
   position: relative;
-  transition: left 0.2s ease-out;
+  transition-duration: 0.2s;
+  transition-property: left;
+}
+main > ul > li.sliding.in {
+  transition-timing-function: ease-out;
+}
+main > ul > li.sliding.out {
+  transition-timing-function: linear;
 }
 
 main > ul > li + li {
@@ -99,6 +117,6 @@ main > ul + ul {
   padding: 8px 12px;
 }
 
-ul#done > li {
+ul#done > li > div {
   text-decoration: line-through;
 }
