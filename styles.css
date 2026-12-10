@@ -10,6 +10,7 @@ body {
   color: #222;
   background: #fff;
   font: 0.5cm/1.4 system-ui, sans-serif;
+  touch-action: none;
   width: 100%;
 }
 
@@ -26,6 +27,7 @@ main > ul {
   flex-grow: 0;
   list-style-type: none;
   margin: 0;
+  min-height: 40px;
   padding: 0;
 }
 
@@ -45,6 +47,7 @@ main > ul.done {
 
 main > ul > li {
   flex: 0 0 auto;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -52,16 +55,10 @@ main > ul > li {
 main > ul > li.adding {
   background-color: lightgray;
   cursor: row-resize;
-  touch-action: none;
 }
 
 main > ul > li.adding > div {
   background-color: white;
-}
-
-main > ul > li.sliding {
-  position: relative;
-  transition: left 0.2s ease-out;
 }
 
 main > ul > li > div {
@@ -71,9 +68,20 @@ main > ul > li > div {
 main > ul > li.moving {
   background-color: white;
   border: 1px solid lightgrey;
+  box-shadow: 0 0 1px 1px lightgrey;
   cursor: ns-resize;
+  pointer-events: none;
   position: relative;
-  touch-action: none;
+  z-index: 1000;
+}
+
+main > ul > li.removing {
+  position: relative;
+}
+
+main > ul > li.sliding {
+  position: relative;
+  transition: left 0.2s ease-out;
 }
 
 main > ul > li + li {
