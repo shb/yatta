@@ -3,9 +3,6 @@ addEventListener('DOMContentLoaded', () => {/*})*/
 loadAll()
 
 document.querySelector('main')?.addEventListener('pointerdown', startGesture)
-//main.addEventListener('pointermove', drag)
-//main.addEventListener('pointerup', finishDrag)
-//main.addEventListener('pointercancel', finishDrag)
 
 const ROW_HEIGHT = 40
 const JUST_A_TWITCH = 8
@@ -226,6 +223,19 @@ function finishGesture(event)
     gesture = null
 };
 
+/*function selectItem(event)
+{
+console.log(event.target)
+    if (event.target.tagName.toUpperCase() === 'DIV')
+        event.target.contentEditable = true
+}
+function unselectItem(event)
+{
+console.log(event.target)
+    if (event.target.tagName.toUpperCase() === 'DIV')
+        event.target.contentEditable = false
+}*/
+
 function addItem (sibling, direction)
 {
     const list = sibling.closest('ul').id
@@ -251,7 +261,7 @@ function addItem (sibling, direction)
 function createItem (sibling, direction, text)
 {
     const newItem = document.createElement('li')
-    newItem.innerHTML = '<div>'+text+'</div>'
+    newItem.innerHTML = '<div contenteditable="true">'+text+'</div>'
 
     switch (direction) {
         case 'up':
@@ -264,6 +274,9 @@ function createItem (sibling, direction, text)
 
     if (sibling.classList.contains('empty'))
         sibling.remove()
+
+    //newItem.addEventListener('click', selectItem)
+    //newItem.addEventListener('blur', unselectItem)
 
     return newItem
 }
