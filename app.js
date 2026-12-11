@@ -2,11 +2,10 @@ addEventListener('DOMContentLoaded', () => {/*})*/
 
 loadAll()
 
-const main = document.querySelector('main')
-main.addEventListener('pointerdown', startDrag)
-main.addEventListener('pointermove', drag)
-main.addEventListener('pointerup', finishDrag)
-main.addEventListener('pointercancel', finishDrag)
+document.querySelector('main')?.addEventListener('pointerdown', startGesture)
+//main.addEventListener('pointermove', drag)
+//main.addEventListener('pointerup', finishDrag)
+//main.addEventListener('pointercancel', finishDrag)
 
 const ROW_HEIGHT = 40
 const JUST_A_TWITCH = 8
@@ -28,7 +27,7 @@ let gestureLength = 0
 let sourceItem = null
 let targetItem = null
 
-function startDrag(event)
+function startGesture(event)
 {
     const item = event.target.closest('li');
     if (!item || !item.closest('main')?.isSameNode(main)) return;
@@ -39,10 +38,13 @@ function startDrag(event)
     gestureCoords = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
 
     sourceItem = item;
-    item.setPointerCapture?.(event.pointerId);
+    sourceItem.setPointerCapture?.(event.pointerId);
+    sourceItem.addEventListener('pointermove', doGesture)
+    sourceItem.addEventListener('pointerup', finishGesture)
+    sourceItem.addEventListener('pointercancel', finishGesture)
 }
 
-function drag(event)
+function doGesture(event)
 {
     if (!sourceItem || !gestureCoords || event.pointerId !== gestureCoords.pointerId) return;
 
@@ -57,29 +59,37 @@ function drag(event)
         event.preventDefault()  // ?
 
         // Classify gesture
-        if (Math.abs(dX) > aY) {
+        if (!gesture && Math.abs(dX) > aY) {
             gestureDirection = dX > 0 ? 'right' : 'left'
             if (gestureDirection == 'right' && aY < ROW_HEIGHT && !gesture)
                 gesture = 'removing'
         } else {
-            gestureDirection = dY > 0 ? 'down' : 'up'
-            if (gestureLength > ROW_HEIGHT)
+            if (aY > ROW_HEIGHT)
                 gesture = 'moving'
             else if (!gesture)
                 gesture = 'adding'
+            if (gesture)
+                gestureDirection = dY > 0 ? 'down' : 'up'
         }
     } else {
         gesture = null;
         gestureDirection = null;
+        if (targetItem) {
+            targetItem.style.paddingBottom = null
+            targetItem.style.paddingTop = null
+        }
     }
 
     sourceItem.classList.remove('moving', 'adding', 'removing')
-    if (gesture) sourceItem.classList.add(gesture)
-
     sourceItem.classList.remove('up', 'right', 'down', 'left')
-    if (gestureDirection) sourceItem.classList.add(gestureDirection)
+    if (gesture) {
+        sourceItem.classList.add(gesture)
+        if (gestureDirection)
+            sourceItem.classList.add(gestureDirection)
+    }
 
     sourceItem.style.marginBottom = null
+    sourceItem.style.marginTop = null
     sourceItem.style.paddingBottom = null
     sourceItem.style.paddingTop = null
     sourceItem.style.left = null
@@ -103,6 +113,7 @@ function drag(event)
         case 'moving':
             sourceItem.style.paddingBottom = null
             sourceItem.style.paddingTop = null
+
             switch (gestureDirection) {
                 case 'up':
                     sourceItem.style.top = dY + 'px'
@@ -112,34 +123,38 @@ function drag(event)
                     sourceItem.style.top = dY + 'px'
                     sourceItem.style.marginBottom = '-'+sourceItem.clientHeight+'px'
                     break
+                default:
+                    sourceItem.style.top = null
+                    sourceItem.style.marginBottom = null
             }
+
             let currentTarget = document.elementFromPoint(event.clientX, event.clientY)
-            if (currentTarget.tagName != 'LI') currentTarget = currentTarget.closest('li')
-            if (currentTarget !== targetItem) {
-                if (targetItem) {
-                    targetItem.style.paddingBottom = null
-                    targetItem.style.paddingTop = null
-                }
-            }
-            if (currentTarget) {
-                targetItem = currentTarget
-                /*if (targetItem.classList.contains('empty'))
-                {
-                    targetItem.style.paddingBottom = null
-                    targetItem.style.paddingTop = null
-                }
-                else
-                {*/
-                    bbox = targetItem.getBoundingClientRect()
+            if (currentTarget.tagName.toUpperCase() != 'LI')
+                currentTarget = currentTarget.closest('li')
+
+            if (currentTarget)
+            {
+                if (currentTarget.classList.contains('empty')) {
+                    currentTarget.style.paddingBottom = Math.ceil(sourceItem.clientHeight/2)+'px'
+                    currentTarget.style.paddingTop = Math.ceil(sourceItem.clientHeight/2)+'px'
+                } else {
+                    bbox = currentTarget.getBoundingClientRect()
                     const hY = bbox.top + bbox.height/2
                     if (event.clientY > hY) {
-                        targetItem.style.paddingBottom = sourceItem.clientHeight+'px'
-                        targetItem.style.paddingTop = null
+                        currentTarget.style.paddingBottom = sourceItem.clientHeight+'px'
+                        currentTarget.style.paddingTop = null
                     } else {
-                        targetItem.style.paddingBottom = null
-                        targetItem.style.paddingTop = sourceItem.clientHeight+'px'
+                        currentTarget.style.paddingBottom = null
+                        currentTarget.style.paddingTop = sourceItem.clientHeight+'px'
                     }
-                /*}*/
+                }
+                if (currentTarget !== targetItem) {
+                    if (targetItem) {
+                        targetItem.style.paddingBottom = null
+                        targetItem.style.paddingTop = null
+                    }
+                    targetItem = currentTarget
+                }
             }
             break
 
@@ -149,9 +164,13 @@ function drag(event)
     }
 }
 
-function finishDrag(event)
+function finishGesture(event)
 {
     if (!sourceItem || (event.pointerId !== undefined && gestureCoords && event.pointerId !== gestureCoords.pointerId)) return;
+
+    sourceItem.removeEventListener('pointermove', doGesture)
+    sourceItem.removeEventListener('pointerup', finishGesture)
+    sourceItem.removeEventListener('pointercancel', finishGesture)
 
     switch (gesture)
     {
@@ -180,14 +199,10 @@ function finishDrag(event)
             const speed = gestureLength / (Date.now() - gestureStart)
             if (speed < 1) break
 
-            sourceItem.classList.add('sliding', 'out')
-            sourceItem.style.left = Math.ceil(100*speed)+'vw'
+            removeItem(sourceItem)
 
-            setTimeout(() => {
-                sourceItem.remove()
-                saveAll()
-            }, 300)
-
+            gesture = null
+            gestureCoords = null
             return
     }
 
@@ -203,9 +218,8 @@ function finishDrag(event)
     sourceItem.style.marginTop = null
     sourceItem.style.paddingBottom = null
     sourceItem.style.paddingTop = null
-    sourceItem.classList.remove('adding')
-    sourceItem.classList.remove('moving')
-    sourceItem.classList.remove('removing')
+    sourceItem.classList.remove('adding', 'moving', 'removing')
+    sourceItem.classList.remove('up', 'right', 'down', 'left')
     sourceItem = null
 
     gestureCoords = null
@@ -215,7 +229,7 @@ function finishDrag(event)
 function addItem (sibling, direction)
 {
     const list = sibling.closest('ul').id
-    text = getPlaceholderFor(list)
+    text = placeholders.pickOne(list)
     
     newItem = createItem(sibling, direction, text)
     newItem.style.left = '-100vw'
@@ -224,9 +238,9 @@ function addItem (sibling, direction)
     setTimeout(() => {
         newItem.style.left = 0
         setTimeout(() => {
-            newItem.classList.remove('sliding')
+            newItem.classList.remove('sliding', 'in')
             newItem.style.left = null
-        }, 300)
+        }, 500)
     }, 5)
 
     saveAll()
@@ -252,6 +266,17 @@ function createItem (sibling, direction, text)
         sibling.remove()
 
     return newItem
+}
+
+function removeItem (item)
+{
+    item.classList.add('sliding', 'out')
+    item.style.left = '100vw'
+
+    setTimeout(() => {
+        item.remove()
+        saveAll()
+    }, 500)
 }
 
 function setEmptyState (group)
@@ -285,7 +310,6 @@ function loadAll ()
 
         let prev = setEmptyState(group)
         for (let item of list) {
-console.log(item)
             prev = createItem(prev, 'up', item)
         }
     }
@@ -297,24 +321,22 @@ function saveAll ()
     {
         const list = []
         for (let child of window[group].children)
+        if (!child.classList.contains('empty'))
             list.push(child.innerText)
 
-        if (list.length > 0) {
-            localStorage.setItem(group, JSON.stringify(list))
-        } else {
+        localStorage.setItem(group, JSON.stringify(list))
+
+        if (!list.length)
             setEmptyState(group)
-        }
     }
 }
 
-function getPlaceholderFor (list)
-{
-    const i = Math.floor(Math.random() * placeholders[list].length)
-    return placeholders[list][i]
-}
-
-const placeholders = {
-  todo: [
+var placeholders = {
+    pickOne: function(list) {
+        const i = Math.floor(Math.random() * placeholders[list].length)
+        return this[list][i]
+    },
+    todo: [
     "Protect your peace today",
     "Do something imperfectly on purpose",
     "Forgive yourself for yesterday's list",
@@ -340,9 +362,9 @@ const placeholders = {
     "Leave room for a happy accident",
     "End the day on a gentle note",
     "Go live your actual life"
-  ],
+    ],
 
-  doing: [
+    doing: [
     "Unclench your jaw right now",
     "Drink some actual water",
     "Close 10 of those open tabs",
@@ -368,9 +390,9 @@ const placeholders = {
     "Stand up and shake out the stiffness",
     "Single-task for the next 10 minutes",
     "Mute a chat draining your battery"
-  ],
+    ],
 
-  done: [
+    done: [
     "Survived today's chaos with grace",
     "Drank water instead of just caffeine",
     "Checked a box just for the dopamine",
@@ -396,7 +418,7 @@ const placeholders = {
     "Found one good moment in a busy day",
     "Stopped working when I was actually done",
     "Made it through today—counts as a win"
-  ]
+    ]
 };
 
 /*addEventListener('DOMContentLoaded', () => {*/});

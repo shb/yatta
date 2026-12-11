@@ -83,7 +83,7 @@ main > ul > li.moving {
   cursor: ns-resize;
   pointer-events: none;
   position: relative;
-  z-index: 1000;
+  /*z-index: 1000;*/
 }
 
 main > ul > li.removing {
