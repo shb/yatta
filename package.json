@@ -1,0 +1,21 @@
+{
+  "name": "yatta",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "generate:icons": "pwa-assets-generator",
+    "predev": "npm run generate:icons",
+    "dev": "vite",
+    "prebuild": "npm run generate:icons",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@vite-pwa/assets-generator": "2.0.0",
+    "vite": "8.4.2",
+    "vite-plugin-pwa": "2.0.0"
+  }
+}

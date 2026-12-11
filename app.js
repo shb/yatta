@@ -1,8 +1,14 @@
-addEventListener('DOMContentLoaded', () => {/*})*/
+import { registerSW } from 'virtual:pwa-register'
+
+const main = document.querySelector('main')
 
 loadAll()
 
-document.querySelector('main')?.addEventListener('pointerdown', startGesture)
+main?.addEventListener('pointerdown', startGesture)
+main?.addEventListener('input', (event) => {
+    if (event.target instanceof HTMLElement && event.target.isContentEditable)
+        saveAll()
+})
 
 const ROW_HEIGHT = 40
 const JUST_A_TWITCH = 8
@@ -27,7 +33,7 @@ let targetItem = null
 function startGesture(event)
 {
     const item = event.target.closest('li');
-    if (!item || !item.closest('main')?.isSameNode(main)) return;
+    if (!item || !main?.contains(item)) return;
 
     if (item.classList.contains('empty')) return;
 
@@ -135,7 +141,7 @@ function doGesture(event)
                     currentTarget.style.paddingBottom = Math.ceil(sourceItem.clientHeight/2)+'px'
                     currentTarget.style.paddingTop = Math.ceil(sourceItem.clientHeight/2)+'px'
                 } else {
-                    bbox = currentTarget.getBoundingClientRect()
+                    const bbox = currentTarget.getBoundingClientRect()
                     const hY = bbox.top + bbox.height/2
                     if (event.clientY > hY) {
                         currentTarget.style.paddingBottom = sourceItem.clientHeight+'px'
@@ -178,7 +184,7 @@ function finishGesture(event)
         case 'moving':
             if (targetItem)
             {
-                bbox = targetItem.getBoundingClientRect()
+                const bbox = targetItem.getBoundingClientRect()
                 const hY = bbox.top + bbox.height / 2
                 if (event.clientY > hY) {
                     targetItem.insertAdjacentElement('afterend', sourceItem)
@@ -239,9 +245,9 @@ console.log(event.target)
 function addItem (sibling, direction)
 {
     const list = sibling.closest('ul').id
-    text = placeholders.pickOne(list)
+    const text = placeholders.pickOne(list)
     
-    newItem = createItem(sibling, direction, text)
+    const newItem = createItem(sibling, direction, text)
     newItem.style.left = '-100vw'
     newItem.classList.add('sliding', 'in')
 
@@ -294,14 +300,15 @@ function removeItem (item)
 
 function setEmptyState (group)
 {
-    for (let child of window[group].children) {
+    const list = document.getElementById(group)
+    for (let child of list.children) {
         child.remove()
     }
 
     const emptyState = document.createElement('li')
     emptyState.classList.add('empty')
     emptyState.innerHTML = '<div>'+group+'</div>'
-    window[group].appendChild(emptyState)
+    list.appendChild(emptyState)
 
     emptyState.addEventListener('click', () => {
         addItem(emptyState, 'down')
@@ -316,7 +323,7 @@ function loadAll ()
     {
         let list = []
         try {
-            list = JSON.parse(localStorage.getItem(group))
+            list = JSON.parse(localStorage.getItem(group) || '[]') || []
         } catch {
             list = []
         }
@@ -333,7 +340,7 @@ function saveAll ()
     for (let group of ['todo', 'doing', 'done'])
     {
         const list = []
-        for (let child of window[group].children)
+        for (let child of document.getElementById(group).children)
         if (!child.classList.contains('empty'))
             list.push(child.innerText)
 
@@ -434,4 +441,4 @@ var placeholders = {
     ]
 };
 
-/*addEventListener('DOMContentLoaded', () => {*/});
+registerSW({ immediate: true })
