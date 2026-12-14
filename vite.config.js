@@ -3,8 +3,10 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
   base: './',
+  root: 'src',
+  publicDir: '../public',
   build: {
-    outDir: 'docs',
+    outDir: '../docs',
   },
   plugins: [
     VitePWA({
@@ -23,8 +25,8 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#ffffff',
-        theme_color: '#ffffff',
+        background_color: 'darkgray',
+        theme_color: 'darkgray',
         icons: [
           {
             src: 'pwa-64x64.png',
