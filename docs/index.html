@@ -9,20 +9,35 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" sizes="any">
     <link rel="icon" href="./favicon.ico" sizes="48x48">
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" sizes="180x180">
-    <script type="module" crossorigin src="./assets/index-ZeaSx6WA.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DGJitNXZ.css">
+    <script type="module" crossorigin src="./assets/index-DibRgTOS.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DW41dwsX.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <main id="main" class="list">
-      <ul id="todo" class="todo">
+      <ul id="todo" class="todo" data-name="todo" data-fade>
         <li class="empty"><div>todo</div></li>
       </ul>
-      <ul id="doing" class="doing">
+      <ul id="doing" class="doing" data-name="doing">
         <li class="empty"><div>doing</div></li>
       </ul>
-      <ul id="done" class="done">
+      <ul id="done" class="done" data-name="done" data-fade data-strike>
         <li class="empty"><div>done</div></li>
       </ul>
     </main>
+    <dialog id="popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+      <form class="column">
+        <div class="title row">
+          <input id="group-name" type="text">
+          <button type="button" data-action="ok">&times;</button>
+        </div>
+        <div class="row">
+          <label for="group-fade"><input id="group-fade" type="checkbox"> fade out</label>
+          <label for="group-strike"><input id="group-strike" type="checkbox"> strike through</label>
+        </div>
+        <div class="center row">
+          <button type="button" data-action="remove">remove</button>
+        </div>
+      </dialog>
+      </form>
   </body>
 </html>

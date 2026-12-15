@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import viteQRCode from 'vite-qr'
 
 export default defineConfig({
   base: './',
@@ -9,6 +10,7 @@ export default defineConfig({
     outDir: '../docs',
   },
   plugins: [
+    viteQRCode(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: [
@@ -23,7 +25,7 @@ export default defineConfig({
         description: 'Yet another todo app. Or...?',
         start_url: './',
         scope: './',
-        display: 'standalone',
+        display: 'full-screen',
         orientation: 'portrait',
         background_color: 'darkgray',
         theme_color: 'darkgray',
